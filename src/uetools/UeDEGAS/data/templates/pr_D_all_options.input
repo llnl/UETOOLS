@@ -1,0 +1,145 @@
+# Problem specification: deuterium plasma, all D / D2 options available in data/
+#
+# Template for input/pr.input. The active (uncommented) names give the standard
+# D + D2 set of 2_uedge_vacuum, in the same order (-> bit-identical results; the
+# order changes the random-number sequence, not the physics). Commented names are
+# alternatives or additions. Names must exist in data/reactions.input and
+# data/pmi.input (list them: python3 tools/list_options.py .).
+#
+# FORMAT RULES (problemsetup is strict):
+#  - the first non-comment line is a header that is skipped (the "$Id ..." line);
+#    without it "TEST" is swallowed and problemsetup loops forever
+#  - comments only on their OWN line: "hionize  # text" makes problemsetup segfault
+#
+# "->" in a reaction/PMI definition means it applies to all isotopes (hionize,
+# written for H, is also used for D); "=>" means only the species listed.
+
+$Id: pr.input_D_all_options (DEGAS2_examples template) $
+
+TEST
+
+# Test species = neutrals followed by DEGAS2. D2+ is needed for the
+# molecular-ion branch (h2ion -> h2pdis ...).
+# Atoms only: "0 D", and drop the D2 reactions and the D2 PMI below.
+0 D D2 D2+
+
+BACKGROUND
+
+# Plasma species. UEDGE impurity ions (C+ ...) only need to be listed if they are
+# tracked; otherwise defineback just warns "not in problem species list".
+e D+
+
+REACTION
+
+# ---- atomic D ----
+# e + D -> e + D+ + e, ionization (collisional-radiative)
+hionize
+# alternative: Janev-Reiter revised data (use instead of hionize)
+#hionize5
+# D+ + D -> D + D+, charge exchange, Krstic D data
+dd_chargex
+# alternative: older CX data, isotope scaled (use INSTEAD of dd_chargex, never both)
+#hchex
+# e + D+ -> D, recombination (creates a volume source of D atoms)
+hrecombine
+# alternative: Janev-Reiter (use instead of hrecombine)
+#hrecombine5
+# CRAMD alternatives: electron/ion-impact ionization, recombination
+#heioncramd
+#hiioncramd
+#herecramd
+
+# ---- ion-neutral elastic scattering (5 degree small-angle cut-off) ----
+# D+ + D and D+ + D2
+dd_05_elastic
+dd2_05_elastic
+# same without cut-off (use instead of the _05_ ones)
+#dd_00_elastic
+#dd2_00_elastic
+
+# ---- molecular D2 / D2+ chain ----
+# e + D2  -> e + D + D           dissociation
+h2dis
+# e + D2  -> e + D + D(n=3)
+h2dis_n3
+# e + D2  -> e + D2+ + e         molecular ionization
+h2ion
+# e + D2  -> e + D+ + D + e      dissociative ionization
+h2dision
+# e + D2+ -> e + D+ + D+ + e     D2+ dissociative ionization
+h2pdision
+# e + D2+ -> e + D+ + D          D2+ dissociation
+h2pdis
+# e + D2+ -> e + D+ + D(n=3)
+h2pdis_n3
+# e + D2+ -> D + D(n=3)          dissociative recombination
+h2pdisrec
+# alternative: CRAMD D2 dissociation incl. MAR
+#h2discramd
+
+# ---- neutral-neutral elastic (BGK) ----
+# need the iterative BGK mode of DEGAS2; not used in these examples
+#dd_neut
+#dd2_neut
+#d2d_neut
+#d2d2_neut
+
+MATERIALS
+
+# Only used where a polygon in dg.in has "material <sym>". Every material that
+# is used needs reflection + desorption PMI for each test species (below).
+# Also available: Fe Li LiOH
+C
+mo
+
+PMI
+
+# When a neutral (or a recycling ion) hits a wall sector with recycling
+# coefficient R ("recyc_coef" in dg.in, default 1):
+#   P_reflect = from the reflection PMI (energy and angle dependent)
+#   P_desorb  = R - P_reflect   (thermal, at the polygon "temperature" in dg.in)
+#   P_absorb  = 1 - R           (pumped)
+# R = 0: absorbing wall (like "new_zone exit", but a PMI is still selected).
+
+# ---- carbon ----
+# D on C: reflection (Ruzic)
+dreflc
+# D on C, not reflected: desorbed thermally (see the note at the end)
+hdesorbc
+# D2 on C: desorbed thermally as D2
+h2desorbc
+
+# ---- molybdenum (only if a polygon has "material mo") ----
+# D on Mo: reflection, Ruzic or TRIM (choose one)
+#dreflmo
+#D_refl_strim_Mo
+# D on Mo: desorbed as D2, plain or Maxwellian flux distribution (choose one)
+#hdesorbmo
+#h_des_maxw_mo
+# D2 on Mo (choose one)
+#h2desorbmo
+#h2_des_maxw_mo
+
+# ---- iron / steel (material Fe) ----
+# D on Fe: reflection, Marlowe or TRIM (choose one)
+#dreflfe
+#D_refl_trim_Fe
+# D on Fe: desorbed as D2;  D2 on Fe
+#h_des_maxw_fe
+#h2_des_maxw_fe
+
+# ---- lithium (material Li) ----
+# D on Li: reflection (VFTRIM);  D on Li: desorbed as D;  D2 on Li
+#D_refl_vftrim_Li
+#hdesorbLi
+#h2_des_maxw_Li
+
+# ---- special ----
+# specular reflection on material "mirror"
+#hmirror
+#h2mirror
+# (used by 3_vnm, 4_vnm_pfr) D on C desorbed as a D ATOM: pure-atom problem, no molecules
+#hdesorbc_atom
+
+# Note: hdesorbc reads "H + C -> H + H2" in the shared data/ (in older DEGAS2
+# data sets it was "H + C -> H2"). Check your data/pmi.input.

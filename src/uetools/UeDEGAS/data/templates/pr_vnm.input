@@ -1,0 +1,56 @@
+# Problem specification
+
+$Id: pr_cm960.input,v 1.1 1998/09/04 17:49:55 dstotler Exp $
+
+# File consists of five parts.  Test particles, background particles, 
+# reactions, materials, and plasma-material interactions (PMI). 
+# Each is introduced be a keyword in CAPS.  The relevant 
+# entities appear on the following lines (may be several per line).
+
+TEST
+
+0 D D2 D2+
+
+BACKGROUND
+
+e D+
+
+REACTION
+
+hionize
+#hchex
+dd_chargex
+hrecombine
+#dd_05_elastic
+#dd2_05_elastic
+#h2dis
+#h2dis_n3
+#h2ion
+#h2dision
+#h2pdision
+#h2pdis
+#h2pdis_n3
+#h2pdisrec
+
+MATERIALS
+
+C
+mo
+
+PMI
+
+#dreflc
+#hdesorbc
+#h2desorbc
+
+#D_refl_strim_Mo
+#hdesorbmo
+
+hdesorbc_atom
+
+
+
+
+
+
+

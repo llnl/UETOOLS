@@ -1,0 +1,294 @@
+# Table of reactions for DEGAS-2
+
+$Id: 7fabc7c1e1e407bc49aec2cdc0f55aaefb237f15 $
+
+# Reactions between particles to produce other particles.
+# Each reaction is represented by four logical lines:
+# (1) the full name of the reaction.  
+# (2) the second is a blank-delimited sequence of entries of the form
+# name particle + particle + ... -> particle + particle + ...
+#
+# When problemsetup is, run it will assume binary collisions with
+# the first reagent being a background species and the second being a
+# test species. Reactions between two background species are also
+# permitted provided they yield test species; these reactions enter the
+# problem as a source.
+#
+# With the "->" separating reagents and products, reactions are assumed to
+# apply to all appropriate isotopically equivalent combinations. If the
+# separator is "=>", the reaction will apply to only the species listed.
+#
+# (3) the file name with cross section data
+# (4) the reaction classification
+
+electron impact ionization of hydrogen
+hionize	e + H *  -> e + H+ + e 
+D2ROOT/data/hionize.nc
+ionize_suppress
+
+electron recombination of hydrogen 
+hrecombine e + H+ -> H *
+D2ROOT/data/hrecombine.nc
+recombination
+#
+# These include the revised n = 1 -> 3, 4, 5 CCC cross sections
+# from the Janev-Reiter compilation.
+#
+electron impact ionization of hydrogen J-R
+hionize5 e + H *  -> e + H+ + e 
+D2ROOT/data/hionize5.nc
+ionize_suppress
+
+electron recombination of hydrogen J-R
+hrecombine5 e + H+ -> H *
+D2ROOT/data/hrecombine5.nc
+recombination
+
+hydrogen charge exchange
+hchex	H+ + H -> H + H+
+D2ROOT/data/hchex.nc
+chargex
+
+hydrogen charge exchange with const collision kernel
+hchex_const	H+ + H => H + H+
+D2ROOT/data/hchex_const.nc
+ion_conv
+
+deuterium charge exchange with const collision kernel
+dchex_const	D+ + D => D + D+
+D2ROOT/data/dchex_const.nc
+ion_conv
+
+deuterium deuterium elastic scattering
+dd_neut D + D -> D + D 
+D2ROOT/data/dd_neut.nc
+bgk_elastic
+
+molecular deuterium - molecular deuterium elastic scattering
+d2d2_neut D2 + D2 -> D2 + D2 
+D2ROOT/data/d2d2_neut.nc
+bgk_elastic
+
+deuterium - molecular deuterium elastic scattering
+dd2_neut D + D2 -> D + D2 
+D2ROOT/data/dd2_neut.nc
+bgk_elastic
+
+molecular deuterium - deuterium elastic scattering
+d2d_neut D2 + D -> D2 + D 
+D2ROOT/data/d2d_neut.nc
+bgk_elastic
+
+molecular hydrogen dissociation
+h2dis e + H2 -> e + H + H
+D2ROOT/data/h2dis.nc
+dissoc
+
+molecular hydrogen dissociation to n=3
+h2dis_n3 e + H2 -> e + H + H *
+D2ROOT/data/h2dis_n3.nc
+dissoc
+
+molecular hydrogen ionization
+h2ion e + H2 -> e + H2+ + e
+D2ROOT/data/h2ion.nc
+ionize
+
+molecular hydrogen dissociative ionization
+h2dision e + H2 -> e + H+ + H + e
+D2ROOT/data/h2dision.nc
+dissoc
+
+molecular hydrogen ion dissociation
+h2pdis e + H2+ -> e + H+ + H 
+D2ROOT/data/h2pdis.nc
+dissoc
+
+molecular hydrogen ion dissociation to n=3
+h2pdis_n3 e + H2+ -> e + H+ + H * 
+D2ROOT/data/h2pdis_n3.nc
+dissoc
+
+molecular hydrogen ion dissociative ionization
+h2pdision e + H2+ -> e + H+ + H+ + e
+D2ROOT/data/h2pdision.nc
+dissoc
+
+molecular hydrogen ion dissociative recombination
+h2pdisrec e + H2+ -> H + H *
+D2ROOT/data/h2pdisrec.nc
+dissoc_rec
+
+electron impact ionization of hydrogen CRAMD
+heioncramd e + H -> e + H+ + e
+D2ROOT/data/heioncramd.nc
+ionize_suppress
+
+ion impact ionization of hydrogen CRAMD
+hiioncramd H+ + H -> H+ + H + e
+D2ROOT/data/hiioncramd.nc
+ionize_suppress
+
+electron recombination of hydrogen CRAMD
+herecramd e + H+ -> H
+D2ROOT/data/herecramd.nc
+recombination
+
+molecular hydrogen dissociation with MAR CRAMD
+h2discramd e + H2 -> e + H * + H+ + e
+D2ROOT/data/h2discramd.nc
+dissoc_cramd
+
+atomic deuterium ion elastic scattering
+dd_00_elastic D+ + D => D+ + D 
+D2ROOT/data/dd_00_elastic.nc
+elastic
+
+atomic deuterium ion elastic scattering 5 Degree Cut-off
+dd_05_elastic D+ + D => D+ + D
+D2ROOT/data/dd_05_elastic.nc
+elastic
+
+deuterium charge exchange - Krstic data
+dd_chargex D+ + D => D + D+
+D2ROOT/data/dd_chargex.nc
+chargex
+
+molecular deuterium ion elastic scattering
+dd2_00_elastic D+ + D2 => D+ + D2 
+D2ROOT/data/dd2_00_elastic.nc
+elastic
+
+molecular deuterium ion elastic scattering 5 Degree Cut-off
+dd2_05_elastic D+ + D2 => D+ + D2 
+D2ROOT/data/dd2_05_elastic.nc
+elastic
+
+atomic hydrogen ion elastic scattering
+hh_00_elastic H+ + H => H+ + H 
+D2ROOT/data/hh_00_elastic.nc
+elastic
+
+atomic hydrogen ion elastic scattering 5 Degree Cut-off
+hh_05_elastic H+ + H => H+ + H
+D2ROOT/data/hh_05_elastic.nc
+elastic
+
+hydrogen charge exchange - Krstic data
+hh_chargex H+ + H => H + H+
+D2ROOT/data/hh_chargex.nc
+chargex
+
+molecular hydrogen ion elastic scattering
+hh2_00_elastic H+ + H2 => H+ + H2 
+D2ROOT/data/hh2_00_elastic.nc
+elastic
+
+molecular hydrogen ion elastic scattering 5 Degree Cut-off
+hh2_05_elastic H+ + H2 => H+ + H2 
+D2ROOT/data/hh2_05_elastic.nc
+elastic
+
+electron impact ionization of argon
+arionize e + Ar -> e + Ar+ + e
+D2ROOT/data/arionize.nc
+ionize_suppress
+
+argon charge exchange
+archex Ar+ + Ar -> Ar + Ar+
+D2ROOT/data/archex.nc
+chargex
+
+electron impact ionization of helium form II
+heionizeII e + He * -> e + He+ + e
+D2ROOT/data/heionizeII.nc
+ionize_suppress
+
+electron recombination of helium form II
+herecombineII e + He+ -> He *
+D2ROOT/data/herecombineII.nc
+recombination
+
+electron impact ionization of ground state helium form I
+heionizeI e + He * -> e + He+ + e
+D2ROOT/data/heionizeI.nc
+ionize_suppress
+
+electron impact excitation of ground state helium to (2|1S) form I
+heexcite2_1 e + He * -> e + He(2|1S) 
+D2ROOT/data/heexcite2_1.nc
+excitation
+
+electron impact excitation of ground state helium to (2|3S) form I
+heexcite2_3 e + He * -> e + He(2|3S) 
+D2ROOT/data/heexcite2_3.nc
+excitation
+
+electron impact deexcitation of helium (2|1S) to ground state form I
+he2_1deexcite e + He(2|1S) * -> e + He
+D2ROOT/data/he2_1deexcite.nc
+deexcitation
+
+electron impact ionization of helium (2|1S) form I
+he2_1ionize e + He(2|1S) * -> e + He+ + e
+D2ROOT/data/he2_1ionize.nc
+ionize_suppress
+
+electron impact deexcitation of helium (2|1S) to (2|3S) form I
+he2_1deexcite2_3 e + He(2|1S) * -> e + He(2|3S)
+D2ROOT/data/he2_1deexcite2_3.nc
+deexcitation
+
+electron impact deexcitation of helium (2|3S) to ground state form I
+he2_3deexcite e + He(2|3S) * -> e + He
+D2ROOT/data/he2_3deexcite.nc
+deexcitation
+
+electron impact excitation of helium (2|3S) to (2|1S) form I
+he2_3excite2_1 e + He(2|3S) * -> e + He(2|1S)
+D2ROOT/data/he2_3excite2_1.nc
+excitation
+
+electron impact ionization of helium (2|3S) form I
+he2_3ionize e + He(2|3S) * -> e + He+ + e
+D2ROOT/data/he2_3ionize.nc
+ionize_suppress
+
+electron recombination of helium form I
+herecombineI e + He+ -> He *
+D2ROOT/data/herecombineI.nc
+recombination
+
+electron recombination of helium to (2|1S) form I
+he2_1recombine e + He+ -> He(2|1S) *
+D2ROOT/data/he2_1recombine.nc
+recombination
+
+electron recombination of helium to (2|3S) form I
+he2_3recombine e + He+ -> He(2|3S) *
+D2ROOT/data/he2_3recombine.nc
+recombination
+
+helium deuterium ion elastic scattering
+dhe_00_elastic D+ + He => D+ + He
+D2ROOT/data/dhe_00_elastic.nc
+elastic
+
+helium deuterium ion elastic scattering 5 Degree Cut-off
+dhe_05_elastic D+ + He => D+ + He
+D2ROOT/data/dhe_05_elastic.nc
+elastic
+
+helium double charge exchange
+he2chex He+2 + He -> He + He+2
+D2ROOT/data/he2chex.nc
+chargex
+
+lithium helium elastic scattering constant cross section
+lihe_00_elastic He + Li => He + Li
+D2ROOT/data/lihe_00_elastic.nc
+elastic
+
+
+
+

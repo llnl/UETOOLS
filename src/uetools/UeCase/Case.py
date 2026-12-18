@@ -7,7 +7,7 @@ from .Surfaces import Surfaces
 from uetools.UeCherab import Cherab
 from uetools.UeGrid import Grid
 from uetools.UeUtils import *
-from uetools.UeDEGAS import VacuumTransport_coupling, DEGAS2runner
+from uetools.UeDEGAS import VacuumTransport_coupling
 from uetools.UePostproc.Postproc import PostProcessors
 from uetools.UeBayesian import Bayesian
 import numpy as np
@@ -867,43 +867,117 @@ class Case:
 
         self.bayes_optimizer = Bayesian(self, physics=physics)
 
-    def add_DEGAS2runner(self, degas2_input_path, degas2_run_path, **kwargs):
-        self.degas2 = DEGAS2runner(self, degas2_input_path, degas2_run_path, **kwargs)
+    # ------------------------------------------------------------------ DEGAS2
+    def add_DEGAS2runner(self, degas2_input_path=None, degas2_run_path=None,
+                         boundary="vessel", **kwargs):
+        """Set up a UEDGE -> DEGAS2 coupling run as ``self.degas2``.
 
-    def run_DEGAS2_docker(self, degas2_input_path, degas2_run_path, 
-                overwrite=False,mpi_np=0,**kwargs
-    ):
-        """ Executes DEGAS2 from docker container
-        Arguments:
-        ----------
-        degas2_input_path - path to DEGAS2 input files. Directory must contain 
-                    pr.input and tally.input
-        degas2_run_path - output directory
+        Arguments
+        ---------
+        degas2_input_path : str or None
+            Optional directory of user DEGAS2 inputs. ``pr.input`` and
+            ``tally.input`` found there replace the shipped templates;
+            ``dg.in``/``db.in``/``rb.in`` found there replace the
+            generated files. ``None`` uses the standard setup only.
+        degas2_run_path : str
+            Run directory (created; holds degas2infiles/ and degas2output/).
+        boundary : 'vessel' (default) or 'plasma'
+            Material boundary: the vessel wall, with the vacuum regions
+            between the UEDGE mesh and the wall tracked, or the UEDGE mesh
+            boundary itself (no vacuum regions).
 
-        Keyword arguments:
-        ------------------
-        overwrite - bool (defgault: False) 
-            Switch whether to purge and overwrite files in degas2_run_path
-            run directory
-        mpi_np - int (default: 0)
-            Number of MPI processes to use with DEGAS2 run
+        Keyword arguments
+        -----------------
+        vessel : wall file path or (N, 2) array (default: xlim/ylim)
+        material, recyc_coef : wall material / recycling coefficient (scalar
+            or {'wall':, 'targets':, 'pfr':})
+        executor : 'docker' (PLS-ERD image, default) or 'native'
+        degas2_bin, degas2_bin_uedge, degas2_root : native DEGAS2 build
+        mpi_np : MPI ranks for flighttest (0 = all, 1 = serial)
+        overwrite : replace an existing run in degas2_run_path
+        bgk : add D/D2 neutral-neutral (BGK) collisions to pr.input
+        settings : one dict per DEGAS2 file, keyed by DEGAS2 keywords:
+            {'pr': {...}, 'dg': {...}, 'surfaces': [...], 'db': [...],
+            'rb': {...}, 'run_control': {...}, 'env': {...}}; see
+            uetools.UeDEGAS.Settings. Overrides the friendly kwargs.
+        radial_source : source the radial ion flux through the UEDGE outer
+            and PF boundaries as neutrals (default off). True, a model name
+            ('recycle' for boundary='plasma'; 'atoms', 'atoms_ti',
+            'molecules' for boundary='vessel') or a dict, e.g.
+            {'model': 'molecules', 'temperature': 300, 'regions': ('outer',)}.
+            See uetools.UeDEGAS.RadialSource.
+        Run control, applied to bk.nc before the flights (also accepted by
+        ``self.degas2.run()``): seed, nflights (int, list or {group: n}),
+        spaced_seeds, seed_spacing, checkpoints, scale,
+        bgk_max, bgk_tol, bgk_tol_dens, bgk_tol_pres.
         """
-        try:
-            from pls_erd import Degas2Runner
-        except:
-            raise Exception("pls_erd not found/loaded!")
-        
-        with Degas2Runner() as runner:
-            self.add_DEGAS2runner(
-                degas2_input_path,
-                degas2_run_path,
-                overwrite = overwrite,
-                **kwargs
-            )
-            self.degas2.setup_degas2()
-            results = runner.run(self.degas2, mpi_np=mpi_np)
-        self.degas2.result = results
-        
+        from uetools.UeDEGAS import DEGAS2coupling
+
+        if degas2_run_path is None:
+            raise TypeError("degas2_run_path is required")
+        self.degas2 = DEGAS2coupling(self, degas2_run_path, boundary=boundary,
+                                     inpath=degas2_input_path, **kwargs)
+        return self.degas2
+
+    def run_DEGAS2(self, degas2_run_path, degas2_input_path=None, boundary="vessel",
+                   stream=True, **kwargs):
+        """Set up and run DEGAS2 on the current UEDGE solution.
+
+        See :meth:`add_DEGAS2runner` for the arguments. Returns the DEGAS2
+        runner (``self.degas2``); ``.result`` is the exit code, the tallies
+        are in ``self.degas2.tallydir``.
+        """
+        setup_kwargs = {k: kwargs.pop(k) for k in list(kwargs)
+                        if k not in _DEGAS2_RUN_ONLY}
+        self.add_DEGAS2runner(degas2_input_path, degas2_run_path, boundary=boundary,
+                              **setup_kwargs)
+        self.degas2.setup()
+        self.degas2.run(stream=stream, **kwargs)
+        return self.degas2
+
+    def run_DEGAS2_docker(self, degas2_input_path, degas2_run_path, overwrite=False,
+                          mpi_np=0, **kwargs):
+        """Backwards-compatible wrapper: :meth:`run_DEGAS2` with the Docker executor."""
+        return self.run_DEGAS2(degas2_run_path, degas2_input_path, overwrite=overwrite,
+                               mpi_np=mpi_np, executor="docker", **kwargs)
+
+    def add_DEGAS2vnm(self, degas2_run_path, vessel=None, **kwargs):
+        """Set up a vacuum-neutral-model (VNM) run as ``self.degas2vnm``.
+
+        One D-atom puff per face of the UEDGE outer and private-flux
+        boundaries; the exit currents give the outer-wall and PFR
+        tele-transport matrices (``transport_matrix.h5``: ``Mat_Dtot``,
+        ``Mat_pf_Dtot``, ...). Needs only the grid and the vessel.
+
+        Keyword arguments
+        -----------------
+        vessel : wall file path or (N, 2) array (default: xlim/ylim)
+        nflights : flights per face (default 5000); strength : source [1/s]
+        density_groups : faces whose single-source density is exported
+        degas2_input_path (inpath) : optional user pr.input/tally.input
+        executor, degas2_bin, degas2_root, mpi_np, overwrite, seed, ... :
+            as for :meth:`add_DEGAS2runner`
+        """
+        from uetools.UeDEGAS import DEGAS2vnm
+
+        if "degas2_input_path" in kwargs:
+            kwargs["inpath"] = kwargs.pop("degas2_input_path")
+        self.degas2vnm = DEGAS2vnm(self, degas2_run_path, vessel=vessel, **kwargs)
+        return self.degas2vnm
+
+    def run_DEGAS2vnm(self, degas2_run_path, vessel=None, stream=True, **kwargs):
+        """Set up and run the VNM; returns the runner (``.matrices`` holds the result)."""
+        setup_kwargs = {k: kwargs.pop(k) for k in list(kwargs)
+                        if k not in _DEGAS2_RUN_ONLY}
+        self.add_DEGAS2vnm(degas2_run_path, vessel=vessel, **setup_kwargs)
+        self.degas2vnm.setup()
+        self.degas2vnm.run(stream=stream, **kwargs)
+        return self.degas2vnm
+
+
+# Keyword arguments of DEGAS2 runner .run() that are not constructor arguments.
+_DEGAS2_RUN_ONLY = ("skip_postprocess",)
+
 
 class GetSetMemory:
     """Duck typing helper class for cases using UEDGE

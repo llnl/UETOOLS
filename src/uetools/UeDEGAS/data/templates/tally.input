@@ -1,0 +1,348 @@
+#
+# This file is divided into three sections, in any order:
+# 
+# SECTOR TALLIES
+# 
+# TEST TALLIES
+# 
+# REACTION TALLIES
+# 
+# Contained within each section are descriptions of one or more tallies.
+# Each tally begins with a line containing the name of the tally.
+# Each tally ends with a line having a "-" in the first column.
+# Between these lines are subsections denoted by the headings:
+# 
+# DEPENDENT VARIABLE
+# 
+# GEOMETRY OPERATOR 
+# 
+# INDEPENDENT VARIABLES
+# 
+# CONVERSIONS
+# 
+# ESTIMATORS
+# 
+# Not all sections are required for a given tally. However, the dependent
+# variable section must be present. The information for each section
+# follows the heading on subsequent line(s). Whitespace (including blank
+# lines) and comments (lines with "#" in the first column) are ignored. 
+# Order of the subsections is not important. 
+# 
+# Note that the ESTIMATORS subsection is not needed at all for sector
+# type tallies. Only a single estimator is required for test tallies.
+# Reaction tallies should have an estimator specified for each of the
+# reaction types in the problem.
+# 
+# More detailed documentation on the format and use of this file is
+# contained in tallysetup.web and tally.hweb.
+# 
+
+SECTOR TALLIES
+
+current incident on wall & target
+  DEPENDENT VARIABLE
+	mass_in
+  GEOMETRY OPERATOR
+	Wall and Target Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+	diagnostic  
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+current emitted from wall & target
+  DEPENDENT VARIABLE
+	mass_out
+  GEOMETRY OPERATOR
+	Wall and Target Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+	diagnostic  
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+total current incident on wall & target
+  DEPENDENT VARIABLE
+	mass_in
+  GEOMETRY OPERATOR
+	Wall and Target Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+total current emitted from wall & target
+  DEPENDENT VARIABLE
+	mass_out
+  GEOMETRY OPERATOR
+	Wall and Target Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+energy current incident on wall & target
+  DEPENDENT VARIABLE
+	energy_in
+  GEOMETRY OPERATOR
+	Wall and Target Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+	diagnostic
+--------------------------------------------------------
+energy current emitted from wall & target
+  DEPENDENT VARIABLE
+	energy_out
+  GEOMETRY OPERATOR
+	Wall and Target Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+	diagnostic
+--------------------------------------------------------
+wall & target current: incident energy spectrum
+  DEPENDENT VARIABLE
+	mass_in
+  GEOMETRY OPERATOR
+	Wall and Target Energy Spectrum
+  INDEPENDENT VARIABLES
+	problem_sp
+	diagnostic
+	energy_bin
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+wall & target current: incident angle spectrum
+  DEPENDENT VARIABLE
+	mass_in
+  GEOMETRY OPERATOR
+	Wall and Target Angle Spectrum
+  INDEPENDENT VARIABLES
+	problem_sp
+	diagnostic 
+	angle_bin
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+exit current
+  DEPENDENT VARIABLE
+	mass_in
+  GEOMETRY OPERATOR
+	Exit Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+	diagnostic
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+
+total exit current
+  DEPENDENT VARIABLE
+	mass_in
+  GEOMETRY OPERATOR
+	Exit Counts
+  INDEPENDENT VARIABLES
+	problem_sp
+  CONVERSIONS
+	scale_problem_sp_mass
+--------------------------------------------------------
+
+total pv current
+  DEPENDENT VARIABLE
+        mass_in
+  GEOMETRY OPERATOR
+        plasmavacuum
+  INDEPENDENT VARIABLES
+        problem_sp
+        diagnostic
+  CONVERSIONS
+        scale_problem_sp_mass
+--------------------------------------------------------
+
+TEST TALLIES
+
+neutral density
+  DEPENDENT VARIABLE
+	mass
+  INDEPENDENT VARIABLES
+	zone
+	test
+  CONVERSIONS
+	scale_volume
+	scale_test_mass
+  ESTIMATORS
+# For test tallies, is T or C only
+	T   
+--------------------------------------------------------
+particle number
+  DEPENDENT VARIABLE
+	mass
+  INDEPENDENT VARIABLES
+	zone
+	test
+  CONVERSIONS
+	post_scale_test_mass
+  ESTIMATORS
+	T
+--------------------------------------------------------
+neutral flux vector
+  DEPENDENT VARIABLE
+	momentum_vector
+  INDEPENDENT VARIABLES
+	zone
+	test
+  CONVERSIONS
+	scale_test_mass
+	scale_volume
+	track_v_to_external
+  ESTIMATORS
+	T
+--------------------------------------------------------
+particle velocity vector
+  DEPENDENT VARIABLE
+	momentum_vector
+  INDEPENDENT VARIABLES
+	zone
+	test
+  CONVERSIONS
+	scale_volume
+	post_scale_test_mass
+	track_v_to_external
+  ESTIMATORS
+	T
+--------------------------------------------------------
+neutral pressure
+  DEPENDENT VARIABLE
+	energy
+  INDEPENDENT VARIABLES
+	zone
+	test
+  CONVERSIONS
+	scale_volume
+	three_halves
+  ESTIMATORS
+	T
+--------------------------------------------------------
+
+REACTION TALLIES
+
+# estimator restrictions:
+#
+#   ionize_suppress - no C (there are no collisions)
+#   recombination   - no T (it is not a tracked reaction)
+#   test_ion        - C only (test ions are not tracked currently)
+#
+#   For spectrum tallies, P works only with recombination (post processed
+#   tallies use an average velocity)
+
+ion source rate
+  DEPENDENT VARIABLE
+	mass_change
+  INDEPENDENT VARIABLES
+	zone
+	problem_sp
+  CONVERSIONS
+	scale_problem_sp_mass
+  ESTIMATORS
+# ionize  ionize_sup. chargex elastic dissoc test_ion plate puff recomb. 
+    T	      T          T       T      T       C       N    N     N         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+total ion source rate by reaction
+  DEPENDENT VARIABLE
+	mass_change
+  INDEPENDENT VARIABLES
+	problem_sp
+        reaction
+  CONVERSIONS
+	scale_problem_sp_mass
+  ESTIMATORS
+# ionize  ionize_sup. chargex elastic dissoc test_ion plate puff recomb. 
+    C	      P          C       T      C       C       C    C     C         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+total TLE ion source rate by reaction
+  DEPENDENT VARIABLE
+	mass_change
+  INDEPENDENT VARIABLES
+	problem_sp
+        reaction
+  CONVERSIONS
+	scale_problem_sp_mass
+  ESTIMATORS
+# ionize  ionize_sup. chargex elastic dissoc test_ion plate puff recomb. 
+    T	      T          T       T      T       C       C    C     C         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+total ion source rate 
+  DEPENDENT VARIABLE
+	mass_change
+  INDEPENDENT VARIABLES
+	problem_sp
+  CONVERSIONS
+	scale_problem_sp_mass
+  ESTIMATORS
+# ionize  ionize_sup. chargex elastic dissoc test_ion plate puff recomb. 
+    C	      P          C       T      C       C       N    N     N         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+total TLE ion source rate 
+  DEPENDENT VARIABLE
+	mass_change
+  INDEPENDENT VARIABLES
+	problem_sp
+  CONVERSIONS
+	scale_problem_sp_mass
+  ESTIMATORS
+# ionize  ionize_sup. chargex elastic dissoc test_ion plate puff recomb. 
+    T	      T          T       T      T       C       N    N     N         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+ion momentum source vector		     		                     
+  DEPENDENT VARIABLE
+	momentum_change_vector		     		                     
+  INDEPENDENT VARIABLES			     		                     
+	zone				     		                     
+	problem_sp
+  CONVERSIONS				     		                     
+	track_v_to_external		     		                     
+  ESTIMATORS				     		                     
+    T	      T          T       T      T       C       N    N     P         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+ion energy source			     		                     
+  DEPENDENT VARIABLE
+	energy_change
+  INDEPENDENT VARIABLES
+	zone  
+	problem_sp
+  ESTIMATORS
+    T	      T          T       T      T       C       N    N     P         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+# The ``[ ]'' denotes a generic species (i.e., H, D, or T)
+
+[H]alpha emission rate              	     		                     
+  DEPENDENT VARIABLE
+	emission_rate_[H]_alpha		     		                     
+  INDEPENDENT VARIABLES
+	zone				     		                     
+  CONVERSIONS
+	scale_volume			     		                     
+  ESTIMATORS
+    P	      P          T       T      T       C       N    C     P         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+[H]alpha emission rate by species
+  DEPENDENT VARIABLE
+        emission_rate_[H]_alpha                                              
+  INDEPENDENT VARIABLES
+        zone
+        test                                                         
+  CONVERSIONS
+        scale_volume                                                         
+  ESTIMATORS
+    P         P          T       T      T       C       N    C     P         
+----1---------2----------3-------4------5-------6-------7----8-----9---------
+
+
+

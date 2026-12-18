@@ -1,0 +1,305 @@
+# Table of pmi for DEGAS-2
+
+$Id: a5ce199b4b5e4375cea76ec8258fdf71d8dcc087 $
+
+# Interaction between particles (species) and materials to produce 
+# other particles.
+# Each interaction is represented by four logical lines:
+# (1) the full name of the reaction.  
+# (2) the second is a blank-delimited sequence of entries of the form
+# name particle + material + ... => particle + particle + ...
+#     Note that:
+#          - particles are neutral; each pmi will be assumed to treat ions
+#          - the material is listed second
+#          - the material is not repeated on the right side
+#          - if the particle symbols are intended to represent their isotopic
+#            equivalents as well, use "->" instead of "=>"
+# (3) the file name with probabilities and product distributions
+# (4) the type of interaction
+
+hydrogen reflection (ruzic) on carbon
+hreflc H + C => H
+D2ROOT/data/hreflc.nc 
+reflection
+
+deuterium reflection (ruzic) on carbon
+dreflc D + C => D
+D2ROOT/data/dreflc.nc 
+reflection
+
+tritium reflection (ruzic) on carbon
+treflc T + C => T
+D2ROOT/data/treflc.nc
+reflection
+
+hydrogen reflection (marlowe) on iron
+hreflfe H + Fe => H
+D2ROOT/data/hreflfe.nc
+reflection
+
+helium reflection (marlowe) on iron
+hereflfe He + Fe => He
+D2ROOT/data/hereflfe.nc
+reflection
+
+hydrogen reflection (ruzic) on molybdenum
+hreflmo H + mo => H
+D2ROOT/data/hreflmo.nc 
+reflection
+
+deuterium reflection (ruzic) on molybdenum
+dreflmo D + mo => D
+D2ROOT/data/dreflmo.nc 
+reflection
+
+deuterium reflection (trim) on molybdenum
+D_refl_strim_Mo D + mo => D
+D2ROOT/data/D_refl_strim_Mo.nc 
+reflection
+
+deuterium reflection (trim) on iron
+D_refl_trim_Fe D + Fe => D
+D2ROOT/data/D_refl_trim_Fe.nc 
+reflection
+
+hydrogen reflection on mirror
+hmirror H + mirror -> H
+D2ROOT/data/mirror.nc
+reflection
+
+hydrogen diffuse reflection at uniform velocity angle
+diffuse_uniform H + diffmirr -> H
+D2ROOT/data/diffuse_uniform.nc
+reflection
+
+hydrogen molecule reflection on mirror
+h2mirror H2 + mirror -> H2
+D2ROOT/data/mirror.nc
+reflection
+
+hydrogen desorption from carbon
+hdesorbc H + C -> H + H2
+D2ROOT/data/hdesorbc.nc
+desorption
+
+hydrogen molecule desorption from carbon
+h2desorbc H2 + C -> H2
+D2ROOT/data/h2desorbc.nc
+desorption
+
+# Remove H from the rhs here until we can implement some scheme
+# for choosing one product over another (do for species too).
+
+hydrogen desorption from molybdenum
+hdesorbmo H + mo -> H2
+D2ROOT/data/hdesorbmo.nc
+desorption
+
+hydrogen desorption from lithium
+hdesorbLi H + Li -> H
+D2ROOT/data/hdesorbLi.nc
+desorption
+
+hydrogen desorption (with Maxwell flux distribution) from molybdenum
+h_des_maxw_mo H + mo -> H2
+D2ROOT/data/h_des_maxw_mo.nc
+desorption
+
+hydrogen desorption (with Maxwell flux distribution) from iron
+h_des_maxw_fe H + Fe -> H2
+D2ROOT/data/h_des_maxw_fe.nc
+desorption
+
+hydrogen molecule desorption from molybdenum
+h2desorbmo H2 + mo -> H2
+D2ROOT/data/h2desorbmo.nc
+desorption
+
+hydrogen molecule desorption (with Maxwell flux distribution) from molybdenum
+h2_des_maxw_mo H2 + mo -> H2
+D2ROOT/data/h2_des_maxw_mo.nc
+desorption
+
+hydrogen molecule desorption (with Maxwell flux distribution) from iron
+h2_des_maxw_fe H2 + Fe -> H2
+D2ROOT/data/h2_des_maxw_fe.nc
+desorption
+
+argon reflection on iron
+arreflfe Ar + Fe => Ar
+D2ROOT/data/arreflfe.nc
+reflection
+
+argon desorption from iron
+ardesorbfe Ar + Fe => Ar
+D2ROOT/data/ardesorbfe.nc
+desorption
+
+argon reflection on mirror
+armirror Ar + mirror -> Ar
+D2ROOT/data/mirror.nc
+reflection
+
+helium reflection (trim) on carbon
+He_refl_trim_C He + C => He
+D2ROOT/data/He_refl_trim_C.nc
+reflection
+
+helium reflection (trim) on iron
+He_refl_trim_Fe He + Fe => He
+D2ROOT/data/He_refl_trim_Fe.nc
+reflection
+
+helium desorption from carbon
+hedesorbc He + C => He
+D2ROOT/data/hedesorbc.nc
+desorption
+
+helium reflection on mirror
+hemirror He + mirror -> He
+D2ROOT/data/mirror.nc
+reflection
+
+helium (2|1S) reflection (trim) on carbon
+He2_1_refl_trim_C He(2|1S) + C => He
+D2ROOT/data/He_refl_trim_C.nc
+reflection
+
+helium (2|1S) reflection (trim) on iron
+He2_1_refl_trim_Fe He(2|1S) + Fe => He
+D2ROOT/data/He_refl_trim_Fe.nc
+reflection
+
+helium (2|1S) desorption from carbon
+he2_1desorbc He(2|1S) + C => He
+D2ROOT/data/hedesorbc.nc
+desorption
+
+helium (2|1S) reflection on mirror
+he2_1mirror He(2|1S) + mirror -> He(2|1S)
+D2ROOT/data/mirror.nc
+reflection
+
+helium (2|3S) reflection (trim) on carbon
+He2_3_refl_trim_C He(2|3S) + C => He
+D2ROOT/data/He_refl_trim_C.nc
+reflection
+
+helium (2|3S) reflection (trim) on iron
+He2_3_refl_trim_Fe He(2|3S) + Fe => He
+D2ROOT/data/He_refl_trim_Fe.nc
+reflection
+
+helium (2|3S) desorption from carbon
+he2_3desorbc He(2|3S) + C => He
+D2ROOT/data/hedesorbc.nc
+desorption
+
+helium (2|3S) reflection on mirror
+he2_3mirror He(2|3S) + mirror -> He(2|3S)
+D2ROOT/data/mirror.nc
+reflection
+
+deuterium reflection (marlowe) on iron
+dreflfe D + Fe => D
+D2ROOT/data/dreflfe.nc
+reflection
+
+hydrogen reflection (trim) on iron
+H_refl_trim_Fe H + Fe => H
+D2ROOT/data/H_refl_trim_Fe.nc 
+reflection
+
+D reflection on Li, VFTRIM data from Ruzic
+D_refl_vftrim_Li D + Li => D
+D2ROOT/data/D_refl_vftrim_Li.nc
+reflection
+
+H reflection on Li, VFTRIM data from Ruzic
+H_refl_svftrim_Li H + Li => H
+D2ROOT/data/H_refl_svftrim_Li.nc
+reflection
+
+H reflection on Li, data from Krstic
+H_refl_reaxff_Li H + Li => H
+D2ROOT/data/H_refl_reaxff_Li.nc
+reflection
+
+
+H2 desorption (with Maxwell flux distribution) from Li
+h2_des_maxw_Li H2 + Li -> H2
+D2ROOT/data/h2_des_maxw_Li.nc
+desorption
+
+D reflection on LiOH, VFTRIM data from Ruzic
+D_refl_vftrim_LiOH D + LiOH => D
+D2ROOT/data/D_refl_vftrim_LiOH.nc
+reflection
+
+H reflection on LiOH, VFTRIM data from Ruzic, copied from D
+H_refl_vftrim_LiOH H + LiOH => H
+D2ROOT/data/H_refl_vftrim_LiOH.nc
+reflection
+
+
+H desorption (Maxwell flux) from LiOH
+h_des_maxw_LiOH H + LiOH -> H2
+D2ROOT/data/h_des_maxw_LiOH.nc
+desorption
+
+H2 desorption (Maxwell flux) from LiOH
+h2_des_maxw_LiOH H2 + LiOH -> H2
+D2ROOT/data/h2_des_maxw_LiOH.nc
+desorption
+
+D reflection on TiC, VFTRIM data from Ruzic
+D_refl_vftrim_TiC D + TiC => D
+D2ROOT/data/D_refl_vftrim_TiC.nc
+reflection
+
+H desorption (Maxwell flux) from TiC
+h_des_maxw_TiC H + TiC -> H2
+D2ROOT/data/h_des_maxw_TiC.nc
+desorption
+
+H2 desorption (Maxwell flux) from TiC
+h2_des_maxw_TiC H2 + TiC -> H2
+D2ROOT/data/h2_des_maxw_TiC.nc
+desorption
+
+lithium adsorption on carbon
+Li_adsorb_C Li + C -> 
+D2ROOT/data/adsorb_default.nc
+adsorption
+
+# We're going to initially assume that Li sticks to C.
+# To that end, will just set recycling coefficient to
+# zero in the geometry so that this process has no effect.
+# Just use any data file for now as a placeholder.
+
+lithium reflection on carbon
+Li_refl_C Li + C -> Li
+D2ROOT/data/D_refl_vftrim_Li.nc
+reflection
+
+lithium desorption (Maxwell flux) from Y2O3
+Li_des_maxw_Y2O3 Li + Y2O3 -> Li
+D2ROOT/data/Li_des_maxw_Y2O3.nc
+desorption
+
+model for purely molecular desorption
+hdesorbc_h2 H + C -> H2
+D2ROOT/data/hdesorbc_h2.nc
+desorption
+
+hydrogen molecular desorption hack for xgc
+hdesorbc_xgc H + C -> H
+D2ROOT/data/hdesorbc_xgc.nc
+desorption
+
+
+
+
+
+
+
